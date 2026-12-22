@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ER SHIFT! - 응급실 컬러 매칭 퍼즐</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="night">
+  <div class="app" id="app">
+    <header class="topbar">
+      <h1 class="logo">ER SHIFT!</h1>
+      <div class="topbar-tools">
+        <button type="button" class="tool-btn" data-mute aria-pressed="false">소리 끄기 (M)</button>
+      </div>
+    </header>
+
+    <main class="play">
+      <section class="monitor" aria-label="점수판">
+        <div class="mon-row mon-main">
+          <span class="mon-label">SCORE</span>
+          <span class="mon-value" id="score">0</span>
+        </div>
+        <div class="mon-grid">
+          <div class="mon-cell"><span class="mon-label">BEST</span><span class="mon-value sm" id="best">0</span></div>
+          <div class="mon-cell"><span class="mon-label">STAGE</span><span class="mon-value sm" id="stage">1</span></div>
+          <div class="mon-cell"><span class="mon-label">CLEARED</span><span class="mon-value sm"><span id="cleared">0</span>/<span id="target">120</span></span></div>
+          <div class="mon-cell"><span class="mon-label">MAX COMBO</span><span class="mon-value sm" id="maxcombo">0</span></div>
+          <div class="mon-cell"><span class="mon-label">TIME</span><span class="mon-value sm" id="time">00:00</span></div>
+          <div class="mon-cell"><span class="mon-label">MODE</span><span class="mon-value sm"><span id="diffName">NORMAL</span> · <span id="themeName">NIGHT</span></span></div>
+        </div>
+        <div class="next-box">
+          <span class="mon-label">NEXT</span>
+          <canvas id="next" width="100" height="130" aria-label="다음 블록"></canvas>
+        </div>
+        <div class="hud-btns">
+          <button type="button" class="btn small" id="btnPause">일시정지 (P)</button>
+          <button type="button" class="btn small" id="btnRestart">재시작</button>
+          <button type="button" class="btn small ghost" id="btnHome">메인 화면</button>
+        </div>
+      </section>
+
+      <section class="board-col">
+        <div class="board-wrap" id="boardWrap">
+          <canvas id="board" width="280" height="440" aria-label="게임판"></canvas>
+          <div class="combo-label" id="comboLabel" data-level="1"></div>
+          <div class="combo-sub" id="comboSub"></div>
+        </div>
+        <div class="touch-pad" aria-label="모바일 조작 버튼">
+          <button type="button" class="touch-btn" data-act="left" aria-label="왼쪽">◀</button>
+          <button type="button" class="touch-btn" data-act="rotate" aria-label="회전">⟳</button>
+          <button type="button" class="touch-btn" data-act="right" aria-label="오른쪽">▶</button>
+          <button type="button" class="touch-btn" data-act="down" aria-label="빠른 낙하">▼</button>
+          <button type="button" class="touch-btn wide" data-act="drop" aria-label="즉시 낙하">DROP</button>
+          <button type="button" class="touch-btn" data-act="pause" aria-label="일시정지">II</button>
+        </div>
+      </section>
+
+      <aside class="nurse-col" aria-label="간호사">
+        <canvas id="nurse" class="nurse-canvas" width="200" height="240" aria-label="간호사 캐릭터"></canvas>
+        <p class="nurse-hint">블록을 5개 이상 이어 붙여 정리하세요!</p>
+      </aside>
+    </main>
+
+    <!-- 시작 화면 -->
+    <section class="overlay" id="titleScreen" hidden>
+      <div class="card title-card">
+        <div class="title-hero">
+          <canvas id="nurseTitle" class="nurse-canvas title-nurse" width="200" height="240" aria-label="간호사 캐릭터"></canvas>
+          <div>
+            <h2 class="title-logo">ER SHIFT!</h2>
+            <p class="subtitle">응급실 컬러 매칭 퍼즐</p>
+          </div>
+        </div>
+
+        <button type="button" class="btn primary big" id="btnStart">START GAME</button>
+        <button type="button" class="btn" id="btnHow">게임 방법 확인</button>
+
+        <div class="pick-group">
+          <span class="pick-title">근무 테마</span>
+          <div class="pick-row">
+            <button type="button" class="pick-btn theme-btn" data-theme="day">DAY</button>
+            <button type="button" class="pick-btn theme-btn" data-theme="evening">EVENING</button>
+            <button type="button" class="pick-btn theme-btn" data-theme="night">NIGHT</button>
+          </div>
+        </div>
+
+        <div class="pick-group">
+          <span class="pick-title">난이도</span>
+          <div class="pick-row">
+            <button type="button" class="pick-btn diff-btn" data-diff="easy">EASY</button>
+            <button type="button" class="pick-btn diff-btn" data-diff="normal">NORMAL</button>
+            <button type="button" class="pick-btn diff-btn" data-diff="hard">HARD</button>
+          </div>
+          <p class="pick-desc">EASY 블록 4종 · NORMAL 블록 5종 · HARD 블록 6종(체온계 포함, 빠른 낙하)</p>
+        </div>
+
+        <div class="best-box">
+          <span class="pick-title">최고 기록</span>
+          <div class="best-list">
+            <span>EASY <b id="best-easy">0</b></span>
+            <span>NORMAL <b id="best-normal">0</b></span>
+            <span>HARD <b id="best-hard">0</b></span>
+          </div>
+          <p class="best-current">선택한 난이도 최고 점수 <b id="titleBest">0</b></p>
+        </div>
+
+        <button type="button" class="btn small ghost" data-mute aria-pressed="false">소리 끄기 (M)</button>
+      </div>
+    </section>
+
+    <!-- 게임 방법 -->
+    <section class="overlay" id="howScreen" hidden>
+      <div class="card how-card">
+        <h2 class="card-title">게임 방법</h2>
+        <ul class="how-list">
+          <li>같은 종류의 블록을 <b>상하좌우로 5개 이상</b> 이어 붙이면 제거됩니다. (대각선 제외, 3~4개는 제거되지 않음)</li>
+          <li>제거 후 위의 블록이 떨어집니다. 떨어진 블록이 다시 5개를 이루면 <b>연쇄(COMBO)</b>로 점수가 배수로 올라갑니다.</li>
+          <li>30개를 정리할 때마다 단계가 오르고 낙하 속도가 빨라집니다.</li>
+          <li>블록이 맨 위까지 쌓이면 게임이 끝납니다.</li>
+          <li><b>120개</b>를 정리하면 SHIFT COMPLETE!</li>
+        </ul>
+        <div class="how-keys">
+          <p><b>PC</b> ← → 이동 · ↑ 회전 · ↓ 빠른 낙하 · Space 즉시 낙하</p>
+          <p>P 일시정지 · M 음소거</p>
+          <p><b>모바일</b> 화면 아래 버튼으로 조작</p>
+        </div>
+        <button type="button" class="btn primary" id="btnHowClose">돌아가기</button>
+      </div>
+    </section>
+
+    <!-- 일시정지 -->
+    <section class="overlay" id="pauseScreen" hidden>
+      <div class="card small-card">
+        <h2 class="card-title">PAUSE</h2>
+        <button type="button" class="btn primary" id="btnResume">계속하기 (P)</button>
+        <button type="button" class="btn ghost" id="btnPauseHome">메인 화면</button>
+      </div>
+    </section>
+
+    <!-- 결과 (GAME OVER / SHIFT COMPLETE) -->
+    <section class="overlay" id="resultScreen" hidden>
+      <div class="card result-card" id="resultCard">
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+        <h2 class="status" id="resStatus">GAME OVER</h2>
+        <p class="result-diff" id="resDiff"></p>
+        <div class="result-score">
+          <span class="mon-label">FINAL SCORE</span>
+          <span class="mon-value" id="resScore">0</span>
+          <span class="new-record" id="newRecord" hidden>★ NEW RECORD ★</span>
+        </div>
+        <dl class="result-stats">
+          <div><dt>최고 점수</dt><dd id="resBest">0</dd></div>
+          <div><dt>최대 콤보</dt><dd id="resCombo">없음</dd></div>
+          <div><dt>제거한 블록</dt><dd id="resCleared">0</dd></div>
+          <div><dt>도달 단계</dt><dd id="resStage">1</dd></div>
+          <div><dt>플레이 시간</dt><dd id="resTime">00:00</dd></div>
+        </dl>
+        <div class="result-btns">
+          <button type="button" class="btn primary" id="btnRetry">다시 도전하기</button>
+          <button type="button" class="btn ghost" id="btnResultHome">메인 화면으로</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
